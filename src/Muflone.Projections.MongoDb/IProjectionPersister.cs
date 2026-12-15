@@ -1,5 +1,6 @@
 #nullable enable
 using MongoDB.Driver;
+using Muflone.Persistence;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -9,12 +10,10 @@ namespace Muflone.Projections.MongoDb;
 
 public interface IProjectionPersister<T> where T : class, IProjectionDocument
 {
-	/// <summary>The version on the document, or <c>null</c> if the document does not exist.</summary>
-	Task<long?> GetProjectionVersionAsync(Guid id, CancellationToken ct = default);
-
 	/// <summary>
-	/// Applies the update only if the document has not already moved past <paramref name="version" />.
-	/// Returns <c>false</c> when the filter rejected it.
+	/// Logs the write and brings it onto the document, whatever the order it arrived in. Returns <c>true</c>
+	/// once logged: a write for a document that does not exist yet waits in the log for its creation, and
+	/// a late one is already inside the rebuilt document.
 	/// </summary>
 	Task<bool> TryApply(
 		Guid id,
@@ -24,4 +23,7 @@ public interface IProjectionPersister<T> where T : class, IProjectionDocument
 		DateTime editDate,
 		IEnumerable<ArrayFilterDefinition>? arrayFilters = null,
 		CancellationToken ct = default);
+
+	/// <summary>Empties the log of the documents with no writes for at least <paramref name="quietFor" />.</summary>
+	Task<int> CompactLogAsync(TimeSpan quietFor, CancellationToken ct = default);
 }

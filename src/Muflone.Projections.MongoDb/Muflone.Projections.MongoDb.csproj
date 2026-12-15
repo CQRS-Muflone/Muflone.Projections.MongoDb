@@ -11,7 +11,7 @@
     <Copyright>Alessandro Colla, Alberto Acerbis and contributors</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
 
-    <Description>Read model projections for Muflone on MongoDB: per-aggregate ordering, a version filter that rejects out-of-order writes, and a retry ladder that closes projection gaps.</Description>
+    <Description>Read model projections for Muflone on MongoDB that stay equal to the aggregate stream whatever the order events arrive in: every write is logged, and a late event rebuilds the document by replaying the log in revision order.</Description>
     <PackageProjectUrl>https://github.com/CQRS-Muflone/Muflone.Projections.MongoDb</PackageProjectUrl>
     <RepositoryUrl>https://github.com/CQRS-Muflone/Muflone.Projections.MongoDb</RepositoryUrl>
     <RepositoryType>Git</RepositoryType>
@@ -27,8 +27,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.1" />
-    <PackageReference Include="MongoDB.Driver" Version="3.9.0" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
+    <PackageReference Include="Muflone" Version="10.3.0" />
   </ItemGroup>
 
 </Project>

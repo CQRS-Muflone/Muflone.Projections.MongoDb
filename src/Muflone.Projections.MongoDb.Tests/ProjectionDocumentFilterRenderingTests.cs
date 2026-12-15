@@ -1,5 +1,6 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
+using Muflone.Persistence;
 using System;
 using Xunit;
 
@@ -16,13 +17,15 @@ public class ProjectionDocumentFilterRenderingTests
 	[InlineData("_id")]
 	[InlineData("ProjectionVersion")]
 	[InlineData("UpdatedAt")]
+	[InlineData("RefoldedAt")]
 	public void MembersReachedThroughTheInterfaceConstraint_RenderAsTheExpectedField(string expected)
 	{
 		var filter = expected switch
 		{
 			"_id" => Builders<TestDocument>.Filter.Exists(x => x.Id),
 			"ProjectionVersion" => Builders<TestDocument>.Filter.Exists(x => x.ProjectionVersion),
-			_ => Builders<TestDocument>.Filter.Exists(x => x.UpdatedAt)
+			"UpdatedAt" => Builders<TestDocument>.Filter.Exists(x => x.UpdatedAt),
+			_ => Builders<TestDocument>.Filter.Exists(x => x.RefoldedAt)
 		};
 
 		var rendered = filter.Render(new RenderArgs<TestDocument>(
@@ -37,5 +40,6 @@ public class ProjectionDocumentFilterRenderingTests
 		public Guid Id { get; set; }
 		public DateTime UpdatedAt { get; set; }
 		public long ProjectionVersion { get; set; }
+		public DateTime RefoldedAt { get; set; }
 	}
 }
